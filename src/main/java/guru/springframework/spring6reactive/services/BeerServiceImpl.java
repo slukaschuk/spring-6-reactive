@@ -1,5 +1,6 @@
 package guru.springframework.spring6reactive.services;
 
+import guru.springframework.spring6reactive.domain.Beer;
 import guru.springframework.spring6reactive.mappers.BeerMapper;
 import guru.springframework.spring6reactive.model.BeerDTO;
 import guru.springframework.spring6reactive.repositories.BeerRepository;
@@ -32,6 +33,34 @@ public class BeerServiceImpl implements BeerService {
                     return foundBeer;
                 }).flatMap(beerRepository::save)
                 .map(beerMapper::beerToBeerDto);
+    }
+
+    @Override
+    public Mono<BeerDTO> patchBeer(Integer beerId, BeerDTO beerDTO) {
+        return beerRepository.findById(beerId)
+                .map(foundBeer -> {
+                    populate(beerDTO, foundBeer);
+                    return foundBeer;
+                }).flatMap(beerRepository::save)
+                .map(beerMapper::beerToBeerDto);
+    }
+
+    private static void populate(BeerDTO beerDTO, Beer foundBeer) {
+        if (beerDTO.getBeerName() != null) {
+            foundBeer.setBeerName(beerDTO.getBeerName());
+        }
+        if (beerDTO.getBeerStyle() != null) {
+            foundBeer.setBeerStyle(beerDTO.getBeerStyle());
+        }
+        if (beerDTO.getPrice() != null) {
+            foundBeer.setPrice(beerDTO.getPrice());
+        }
+        if (beerDTO.getUpc() != null) {
+            foundBeer.setUpc(beerDTO.getUpc());
+        }
+        if (beerDTO.getQuantityOnHand() != null) {
+            foundBeer.setQuantityOnHand(beerDTO.getQuantityOnHand());
+        }
     }
 
     @Override

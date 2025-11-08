@@ -64,6 +64,26 @@ class BeerControllerTest {
     }
 
     @Test
+    @Order(4)
+    void testPatchBeer() {
+        webTestClient.patch()
+                .uri(BeerController.BEER_PATH_ID, 1)
+                .body(Mono.just(BeerRepositoryTest.getTestBeer()), BeerDTO.class)
+                .exchange()
+                .expectStatus().isOk();
+    }
+
+    @Test
+    @Order(4)
+    void testPatchBeerWhenIdNotFound() {
+        webTestClient.patch()
+                .uri(BeerController.BEER_PATH_ID, 999)
+                .body(Mono.just(BeerRepositoryTest.getTestBeer()), BeerDTO.class)
+                .exchange()
+                .expectStatus().isNotFound();
+    }
+
+    @Test
     void testCreateBeerBadData() {
         Beer testBeer = BeerRepositoryTest.getTestBeer();
         testBeer.setBeerName("");
